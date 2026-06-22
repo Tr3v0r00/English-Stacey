@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Voyager - Grade 7 Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Warm Sunset / Travel Adventure Theme */
+        body {
+            background: linear-gradient(135deg, #1e1b4b, #4c1d95, #312e81); /* Indigo to deep purple */
+            background-attachment: fixed;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .sunset-text {
+            background: linear-gradient(to right, #fbbf24, #f97316, #ef4444); /* Amber to Orange to Red */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+        }
+
+        .glass-panel {
+            background: rgba(30, 27, 75, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 0 15px rgba(249, 115, 22, 0.1);
+        }
+
+        .voyage-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .voyage-button:hover {
+            box-shadow: 0 6px 25px rgba(249, 115, 22, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .input-field {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            color: white;
+            transition: all 0.3s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #fbbf24;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+        }
+
+        /* Floating Stars/Sparks Background */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            display: block;
+            pointer-events: none;
+            border-radius: 50%;
+            background: rgba(251, 191, 36, 0.6);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.8);
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease-in forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e1b4b; }
+        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; }
+        
+        .mic-recording {
+            animation: pulseRecord 1.5s infinite;
+            background-color: #ef4444 !important; /* red-500 */
+        }
+        @keyframes pulseRecord {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col items-center justify-center p-4">
+
+    <!-- Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app" class="w-full max-w-4xl relative z-10">
+        
+        <!-- ==================== SCREEN: LOGIN ==================== -->
+        <div id="screen-login" class="screen relative glass-panel rounded-2xl p-8 md:p-12 text-center w-full max-w-md mx-auto fade-in mt-10">
+            <button class="absolute top-4 right-4 text-indigo-300 hover:text-amber-400 transition p-2 z-50 focus:outline-none" onclick="showTeacherLogin()" title="Teacher Access">
+                <i class="fas fa-compass text-xl"></i>
+            </button>
+            
+            <i class="fas fa-plane-departure text-5xl mb-4 text-amber-400"></i>
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 sunset-text tracking-wider">Word Voyager</h1>
+            <p class="text-indigo-200 mb-8 text-sm uppercase tracking-widest font-semibold">Grade 7 English Exam</p>
+
+            <form id="login-form" class="flex flex-col gap-4 text-left">
+                <div>
+                    <label class="text-xs text-amber-300 ml-1 font-semibold">Chinese Name (中文姓名)</label>
+                    <input type="text" id="inp-cname" required class="input-field w-full rounded-lg px-4 py-3" placeholder="e.g. 王小明">
+                </div>
+                <div>
+                    <label class="text-xs text-amber-300 ml-1 font-semibold">English Name (英文名字)</label>
+                    <input type="text" id="inp-ename" required class="input-field w-full rounded-lg px-4 py-3" placeholder="e.g. John">
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1/2">
+                        <label class="text-xs text-amber-300 ml-1 font-semibold">Class (班級)</label>
+                        <select id="inp-section" required class="input-field w-full rounded-lg px-4 py-3">
+                            <option value="" disabled selected>Choose</option>
+                            <option value="701">701</option>
+                            <option value="702">702</option>
+                            <option value="703">703</option>
+                            <option value="704">704</option>
+                            <option value="705">705</option>
+                        </select>
+                    </div>
+                    <div class="w-1/2">
+                        <label class="text-xs text-amber-300 ml-1 font-semibold">Seat (座號)</label>
+                        <input type="number" id="inp-seat" required min="1" max="50" class="input-field w-full rounded-lg px-4 py-3" placeholder="e.g. 15">
+                    </div>
+                </div>
+                <button type="submit" class="voyage-button bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold rounded-lg px-6 py-4 mt-4 text-lg w-full flex items-center justify-center gap-2">
+                    <span>Start Journey</span> <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- ==================== SCREEN: TEACHER LOGIN ==================== -->
+        <div id="screen-teacher-login" class="screen hidden glass-panel rounded-2xl p-8 text-center w-full max-w-sm mx-auto fade-in mt-20">
+            <h2 class="text-2xl font-bold text-amber-400 mb-4"><i class="fas fa-chalkboard-teacher mr-2"></i>Teacher Access</h2>
+            <input type="password" id="inp-teacher-pwd" class="input-field w-full rounded-lg px-4 py-3 mb-4" placeholder="Teacher Password">
+            <button onclick="loginTeacher()" class="voyage-button bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg px-6 py-3 w-full mb-4">Login</button>
+            <button onclick="switchScreen('screen-login')" class="text-indigo-300 hover:text-white text-sm underline">Back to Student Login</button>
+        </div>
+
+        <!-- ==================== SCREEN: EXAM RULES ==================== -->
+        <div id="screen-rules" class="screen hidden glass-panel rounded-2xl p-8 md:p-12 text-center w-full max-w-2xl mx-auto fade-in mt-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-rose-400 mb-2">⚠️ Exam Rules 考試規則 ⚠️</h2>
+            <p class="text-indigo-200 mb-8 uppercase tracking-widest text-sm">Please read carefully before starting</p>
+            
+            <div class="bg-indigo-950/60 p-6 md:p-8 rounded-xl border border-indigo-500/30 mb-8 text-left space-y-6">
+                <div class="flex items-start gap-4">
+                    <i class="fas fa-window-restore text-2xl text-amber-400 mt-1"></i>
+                    <div>
+                        <p class="text-lg text-white font-bold">1. Do not switch tabs or apps.</p>
+                        <p class="text-indigo-300">考試期間請勿切換分頁或開啟其他應用程式，系統將會記錄違規次數。</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <i class="fas fa-microphone-alt text-2xl text-rose-400 mt-1"></i>
+                    <div>
+                        <p class="text-lg text-white font-bold">2. Allow microphone access.</p>
+                        <p class="text-indigo-300">請確保您的麥克風已允許存取。在口說部分，請大聲且清楚地對著麥克風說話。</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <i class="fas fa-redo text-2xl text-emerald-500 mt-1"></i>
+                    <div>
+                        <p class="text-lg text-white font-bold">3. Retakes are permitted.</p>
+                        <p class="text-indigo-300">本測驗允許重新進行。若重新登入，您之前的成績將被新的紀錄覆蓋。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="acceptRules()" class="voyage-button bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl px-8 py-4 text-xl flex items-center justify-center gap-3 mx-auto w-full md:w-auto">
+                <span>I Understand (我了解)</span> <i class="fas fa-check-circle"></i>
+            </button>
+        </div>
+
+        <!-- ==================== SCREEN: INSTRUCTIONS ==================== -->
+        <div id="screen-instructions" class="screen hidden glass-panel rounded-2xl p-8 md:p-12 text-center w-full max-w-2xl mx-auto fade-in mt-10">
+            <h2 id="inst-title" class="text-3xl md:text-5xl font-bold text-amber-400 mb-6 drop-shadow-md">Part 1: Multiple Choice</h2>
+            <div class="bg-indigo-950/50 p-6 md:p-10 rounded-xl border border-indigo-500/30 mb-8">
+                <p id="inst-en" class="text-xl md:text-2xl text-white mb-4 font-semibold">Read the sentence and choose the correct answer.</p>
+                <p id="inst-zh" class="text-lg md:text-xl text-indigo-300">請閱讀句子並選擇正確的答案。</p>
+            </div>
+            <button onclick="startPart()" class="voyage-button bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold rounded-xl px-8 py-4 text-xl flex items-center justify-center gap-3 mx-auto w-full md:w-auto">
+                <span id="inst-btn-text">Start Part 1</span> <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+        <!-- ==================== SCREEN: QUIZ ==================== -->
+        <div id="screen-quiz" class="screen hidden w-full max-w-3xl mx-auto fade-in mt-6">
+            <!-- Header -->
+            <div class="flex justify-between items-end mb-6 pb-4 border-b border-indigo-400/30">
+                <div>
+                    <h2 id="quiz-part-title" class="text-2xl font-bold text-amber-400">Part 1: Multiple Choice</h2>
+                    <p id="quiz-progress-text" class="text-sm text-indigo-300 mt-1 font-medium">Question 1 of 32</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-indigo-950 rounded-full h-3 mb-8 border border-indigo-800">
+                <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(251,191,36,0.5)]" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Container -->
+            <div class="glass-panel rounded-2xl p-6 md:p-10 min-h-[300px] flex flex-col justify-center">
+                <h3 id="question-text" class="text-2xl md:text-3xl text-center font-semibold mb-8 text-white leading-relaxed">Question goes here?</h3>
+                
+                <div id="answer-area" class="w-full">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN: RESULTS / LEADERBOARD ==================== -->
+        <div id="screen-result" class="screen hidden w-full max-w-4xl mx-auto fade-in mt-6">
+            <div class="text-center mb-10">
+                <i class="fas fa-crown text-6xl text-amber-400 mb-4 drop-shadow-[0_0_15px_rgba(251,191,36,0.6)]"></i>
+                <h2 class="text-4xl font-bold text-white mb-2">Journey Complete!</h2>
+                <p class="text-xl text-indigo-200">Your Score: <span id="final-score" class="font-bold text-4xl text-amber-400 ml-2">0</span> / <span id="max-score" class="text-2xl">32</span> <span class="text-2xl font-bold text-rose-400 ml-2">(<span id="final-percentage">0</span>%)</span></p>
+                <div id="sync-indicator" class="text-xs text-indigo-300 mt-3 flex items-center justify-center gap-1 font-medium">
+                    <i class="fas fa-sync animate-spin"></i> Synchronizing with Server...
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 md:p-8 border-indigo-500/30">
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+                    <button id="btn-rank-class" onclick="showLeaderboard('class')" class="voyage-button bg-orange-600 text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto">Class Ranking</button>
+                    <button id="btn-rank-grade" onclick="showLeaderboard('grade')" class="voyage-button bg-indigo-900/80 text-indigo-200 hover:text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto border border-indigo-600">Grade 7 Ranking</button>
+                    <button onclick="showReviewScreen()" class="voyage-button bg-purple-600 text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto">Review Answers</button>
+                </div>
+
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="leaderboard-title" class="text-2xl font-bold text-amber-400">Class Leaderboard</h3>
+                    <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full"><i class="fas fa-satellite-dish animate-pulse mr-1"></i> Live Auto-updating</span>
+                </div>
+                
+                <div class="overflow-x-auto rounded-xl border border-indigo-500/30 bg-indigo-950/40">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-indigo-900/60 text-indigo-200 text-sm uppercase tracking-wider">
+                                <th class="p-4 rounded-tl-xl font-semibold">Rank</th>
+                                <th class="p-4 font-semibold">Name</th>
+                                <th class="p-4 font-semibold">Class</th>
+                                <th class="p-4 font-semibold">Time</th>
+                                <th class="p-4 text-right rounded-tr-xl font-semibold">Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-indigo-800/30">
+                            <!-- Populated dynamically -->
+                            <tr><td colspan="5" class="p-4 text-center text-indigo-400"><i class="fas fa-sync animate-spin mr-2"></i> Loading scores...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN: REVIEW ANSWERS ==================== -->
+        <div id="screen-review" class="screen hidden w-full max-w-4xl mx-auto fade-in mt-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-amber-400">Voyage Log (Review)</h2>
+                <button onclick="switchScreen('screen-result')" class="voyage-button bg-indigo-800 text-white px-4 py-2 rounded-lg font-bold"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+            </div>
+            <div id="review-container" class="space-y-4 max-h-[75vh] overflow-y-auto pr-2 pb-10">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN: TEACHER PANEL ==================== -->
+        <div id="screen-teacher-panel" class="screen hidden glass-panel rounded-2xl p-6 md:p-8 w-full mx-auto fade-in mt-6 border-indigo-500/30">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-indigo-500/30 pb-4 gap-4">
+                <h2 class="text-3xl font-bold sunset-text">Control Center</h2>
+                <div class="flex bg-indigo-950 rounded-lg p-1 border border-indigo-800 w-full md:w-auto overflow-x-auto">
+                    <button id="tab-btn-monitor" onclick="switchTeacherTab('monitor')" class="px-4 py-2 rounded-md font-bold text-sm bg-orange-600 text-white whitespace-nowrap">
+                        <i class="fas fa-desktop mr-2"></i>Live Monitor
+                    </button>
+                    <button id="tab-btn-stats" onclick="switchTeacherTab('stats')" class="px-4 py-2 rounded-md font-bold text-sm text-indigo-300 hover:text-white whitespace-nowrap">
+                        <i class="fas fa-chart-bar mr-2"></i>Item Analysis
+                    </button>
+                    <button id="tab-btn-rank" onclick="switchTeacherTab('rank')" class="px-4 py-2 rounded-md font-bold text-sm text-indigo-300 hover:text-white whitespace-nowrap">
+                        <i class="fas fa-trophy mr-2"></i>Rankings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab content: LIVE MONITOR -->
+            <div id="teacher-tab-monitor" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-indigo-950/50 p-6 rounded-xl border border-indigo-500/30 flex flex-col gap-4">
+                    <div>
+                        <h3 class="text-xl text-white mb-2 font-semibold">Mission Controls</h3>
+                        <p class="text-sm text-indigo-300 mb-4">Students begin immediately upon login. Ensure they review the rules carefully.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportScoresCSV()" class="voyage-button bg-emerald-600 text-white px-4 py-3 rounded-lg font-bold flex-1 text-sm whitespace-nowrap"><i class="fas fa-file-csv mr-1"></i> Export Data (CSV)</button>
+                            <button onclick="forceRefreshData()" class="voyage-button bg-indigo-600 text-white px-4 py-3 rounded-lg font-bold flex-1 text-sm whitespace-nowrap"><i class="fas fa-sync mr-1"></i> Force Sync</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-indigo-950/50 p-6 rounded-xl border border-indigo-500/30 max-h-96 overflow-y-auto">
+                    <h3 class="text-xl text-white mb-4 font-semibold">Active Voyagers (<span id="connected-count">0</span>)</h3>
+                    <ul id="connected-list" class="space-y-2 text-sm text-indigo-200">
+                        <li class="text-indigo-400 italic text-center">Loading comms from Google Sheets...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab content: QUESTION STATS -->
+            <div id="teacher-tab-stats" class="hidden">
+                <div class="bg-indigo-950/50 p-6 rounded-xl border border-indigo-500/30">
+                    <div id="stats-grid-view">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl text-white font-semibold">Question Stats</h3>
+                            <p class="text-xs text-amber-400">Select a question</p>
+                        </div>
+                        <div id="stats-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3 max-h-[500px] overflow-y-auto pr-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div id="stats-detail-view" class="hidden">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                            <button onclick="closeStatsDetail()" class="text-amber-400 hover:text-white text-sm font-bold flex items-center transition"><i class="fas fa-arrow-left mr-2"></i> Return</button>
+                            <select id="stats-section-filter" onchange="renderStatsDetailContent()" class="input-field rounded-lg px-4 py-2 text-sm bg-indigo-950 border-indigo-500/50 w-full sm:w-auto">
+                                <option value="ALL">All Classes</option>
+                                <option value="701">Class 701</option>
+                                <option value="702">Class 702</option>
+                                <option value="703">Class 703</option>
+                                <option value="704">Class 704</option>
+                                <option value="705">Class 705</option>
+                            </select>
+                        </div>
+                        <div id="stats-detail-content" class="space-y-4">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab content: LIVE LEADERBOARDS -->
+            <div id="teacher-tab-rank" class="hidden">
+                <div class="bg-indigo-950/50 p-6 rounded-xl border border-indigo-500/30">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                        <h3 class="text-xl text-white font-semibold">Global Leaderboard</h3>
+                        <select id="teacher-rank-filter" onchange="renderTeacherLeaderboard()" class="input-field rounded-lg px-4 py-2 text-sm max-w-[200px] w-full bg-indigo-950 border-indigo-500/50">
+                            <option value="ALL">Grade 7 (All)</option>
+                            <option value="701">Class 701</option>
+                            <option value="702">Class 702</option>
+                            <option value="703">Class 703</option>
+                            <option value="704">Class 704</option>
+                            <option value="705">Class 705</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-indigo-500/30">
+                        <table class="w-full text-left border-collapse bg-indigo-900/20">
+                            <thead>
+                                <tr class="bg-indigo-900/60 text-indigo-200 text-sm uppercase tracking-wider">
+                                    <th class="p-4">Rank</th>
+                                    <th class="p-4">Name</th>
+                                    <th class="p-4">Class</th>
+                                    <th class="p-4">Time</th>
+                                    <th class="p-4 text-right">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-rank-body" class="divide-y divide-indigo-800/50 text-sm">
+                                <tr><td colspan="5" class="p-4 text-center text-indigo-400">Loading ranking data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="switchScreen('screen-login')" class="mt-8 text-indigo-300 hover:text-white transition"><i class="fas fa-sign-out-alt mr-2"></i> Logout System</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. GOOGLE APPS SCRIPT URL
+        // ==========================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLYN4AB2CMbKRFRUraMQsblADm6FIAqO90WxXDZJOCKVbn9hf0yefxOQ1t5ofcUAgx/exec";
+
+        // ==========================================
+        // 2. NEW QUIZ DATA (32 Items total)
+        // ==========================================
+        const quizData = {
+            part1: [
+                { q: "We want to see the ___ in Taipei.", options: ["sights", "planes", "ages", "stories"], a: 0 },
+                { q: "He wants to ___ a new jacket.", options: ["build", "buy", "cry", "hide"], a: 1 },
+                { q: "The night ___ is famous.", options: ["market", "restaurant", "airport", "bookstore"], a: 0 },
+                { q: "They will take a ___ to Japan.", options: ["temple", "building", "plane", "train"], a: 2 },
+                { q: "The weather is ___ in winter.", options: ["golden", "cool", "cold", "sadly"], a: 2 },
+                { q: "She buys books in the ___.", options: ["bookstore", "restaurant", "theater", "airport"], a: 0 },
+                { q: "Don't ___ your keys!", options: ["try", "lose", "learn", "build"], a: 1 },
+                { q: "We watched a movie at the ___.", options: ["theater", "hotel", "station", "temple"], a: 0 },
+                { q: "I went to the zoo ___.", options: ["forever", "during", "besides", "the other day"], a: 3 },
+                { q: "They plan to ___ around the world.", options: ["travel", "hide", "take", "last"], a: 0 },
+                { q: "That ___ has good food.", options: ["bookstore", "restaurant", "station", "flea"], a: 1 },
+                { q: "Taipei 101 is a tall ___.", options: ["plane", "building", "age", "rest"], a: 1 }
+            ],
+            part2: [
+                { image: "images/train.jpg", q: "What transportation is this?", answer: "train" },
+                { image: "images/temple.jpg", q: "Identify this religious building:", answer: "temple" },
+                { image: "images/airport.jpg", q: "Where do airplanes take off?", answer: "airport" },
+                { image: "images/hotel.jpg", q: "Where do you sleep on a trip?", answer: "hotel" },
+                { image: "images/plane.jpg", q: "What is this?", answer: "plane", altAnswer: "airplane" },
+                { image: "images/station.jpg", q: "Where do you wait for a train?", answer: "station", altAnswer: "train station" },
+                { image: "images/bookstore.jpg", q: "Where do you buy books?", answer: "bookstore", altAnswer: "book store" },
+                { image: "images/restaurant.jpg", q: "Where do you go to eat food?", answer: "restaurant" },
+                { image: "images/market.jpg", q: "What place is this?", answer: "market", altAnswer: "night market" },
+                { image: "images/building.jpg", q: "What is this structure?", answer: "building" }
+            ],
+            part3: [
+                { type: "read", q: "golden", keywords: ["golden"] },
+                { type: "read", q: "forever", keywords: ["forever"] },
+                { type: "read", q: "sadly", keywords: ["sadly"] },
+                { type: "read", q: "build", keywords: ["build"] },
+                { type: "read", q: "flea market", keywords: ["flea", "market"] },
+                { type: "read", q: "department store", keywords: ["department", "store"] },
+                { type: "read", q: "well-known", keywords: ["well", "known"] },
+                { type: "read", q: "fall in love", keywords: ["fall", "love"] },
+                { type: "read", q: "travel", keywords: ["travel"] },
+                { type: "read", q: "story", keywords: ["story"] }
+            ]
+        };
+
+        let allQuestions = [];
+        quizData.part1.forEach((q) => allQuestions.push({ part: 1, maxPoints: 1, ...q }));
+        quizData.part2.forEach((q) => allQuestions.push({ part: 2, maxPoints: 1, ...q }));
+        quizData.part3.forEach((q) => {
+            const mp = q.type === 'read' ? 2 : 1;
+            allQuestions.push({ part: 3, maxPoints: mp, ...q });
+        });
+
+        const TOTAL_MAX_SCORE = allQuestions.reduce((sum, q) => sum + q.maxPoints, 0); // Dynamic Max Score Calculation (should be 42)
+
+        // ==========================================
+        // 3. STATE VARIABLES
+        // ==========================================
+        let userData = {
+            chineseName: '',
+            englishName: '',
+            section: '',
+            seat: '',
+            score: 0,
+            completed: false,
+            answers: [], 
+            startTime: 0,
+            timeSpent: 0,
+            cheatCount: 0
+        };
+        let currentQIndex = 0;
+        let userReviewData = [];
+        let allUsersData = []; 
+        let isTeacher = false;
+        let currentViewedQuestionIndex = -1;
+        let recognition = null;
+        let isRecording = false;
+
+        // ==========================================
+        // 4. UI HELPERS & INIT
+        // ==========================================
+        window.switchScreen = function(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('fade-in');
+                void target.offsetWidth; 
+                target.classList.add('fade-in');
+            }
+        };
+
+        window.showToast = function(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            // Updated toast colors to match theme
+            const colors = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-orange-500' };
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-lg shadow-xl transform transition-all duration-300 translate-x-full pointer-events-auto border border-white/20`;
+            toast.innerHTML = msg;
+            container.appendChild(toast);
+            
+            setTimeout(() => { toast.classList.remove('translate-x-full'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        };
+
+        function initParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.width = Math.random() * 15 + 4 + 'px';
+                p.style.height = p.style.width;
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.animationDuration = Math.random() * 12 + 8 + 's';
+                p.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(p);
+            }
+        }
+        initParticles();
+
+        function formatTimeSeconds(totalSeconds) {
+            const m = Math.floor(totalSeconds / 60);
+            const s = totalSeconds % 60;
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
+        // --- CHEAT DETECTION (Tab Switching) ---
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && userData.startTime > 0 && !userData.completed) {
+                userData.cheatCount++;
+                showToast("⚠️ Warning: Do not switch tabs or apps during the exam!<br><span class='text-sm'>(警告：考試期間請勿切換分頁或應用程式！)</span>", "error");
+                syncToGoogleSheets();
+            }
+        });
+
+        // ==========================================
+        // 5. GOOGLE APPS SCRIPT API INTEGRATION
+        // ==========================================
+        async function syncToGoogleSheets() {
+            if (GOOGLE_SCRIPT_URL === "PUT_YOUR_NEW_URL_HERE" || !GOOGLE_SCRIPT_URL) {
+                console.warn("Google Script URL is not set. Skipping sync.");
+                const indicator = document.getElementById('sync-indicator');
+                if (indicator && userData.completed) {
+                    indicator.innerHTML = `<i class="fas fa-exclamation-triangle text-amber-400"></i> Setup incomplete: URL missing`;
+                    indicator.className = "text-xs text-amber-400 mt-3 flex items-center justify-center gap-1 font-medium";
+                }
+                return;
+            }
+
+            if (userData.startTime > 0 && !userData.completed) {
+                userData.timeSpent = Math.floor((Date.now() - userData.startTime) / 1000);
+            }
+
+            const payload = {
+                action: "saveScore",
+                section: userData.section,
+                seat: userData.seat,
+                englishName: userData.englishName,
+                chineseName: userData.chineseName,
+                score: userData.score,
+                timeSpent: userData.timeSpent,
+                cheatCount: userData.cheatCount,
+                completed: userData.completed,
+                answers: userData.answers 
+            };
+
+            const indicator = document.getElementById('sync-indicator');
+            if (indicator && userData.completed) {
+                indicator.innerHTML = `<i class="fas fa-sync animate-spin text-amber-400"></i> Saving data...`;
+                indicator.className = "text-xs text-amber-400 mt-3 flex items-center justify-center gap-1 font-medium";
+            }
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (indicator && userData.completed) {
+                    indicator.innerHTML = `<i class="fas fa-check-circle text-emerald-400"></i> Data Secured!`;
+                    indicator.className = "text-xs text-emerald-400 mt-3 flex items-center justify-center gap-1 font-medium";
+                }
+            } catch (err) {
+                console.error("Sync Error:", err);
+                if (indicator && userData.completed) {
+                    indicator.innerHTML = `<i class="fas fa-exclamation-triangle text-red-400"></i> Sync error`;
+                    indicator.className = "text-xs text-red-400 mt-3 flex items-center justify-center gap-1 font-medium";
+                }
+            }
+        }
+
+        async function fetchLiveLeaderboard() {
+            if (GOOGLE_SCRIPT_URL === "PUT_YOUR_NEW_URL_HERE" || !GOOGLE_SCRIPT_URL) return;
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getLeaderboard&t=" + new Date().getTime());
+                const data = await response.json();
+                
+                if (data && Array.isArray(data)) {
+                    allUsersData = data;
+                    if (isTeacher) updateTeacherUI();
+                    if (userData.completed) renderLeaderboardUI(currentLeaderboardMode);
+                }
+            } catch (err) {
+                console.log("Polling database...", err);
+            }
+        }
+
+        setInterval(() => {
+            if (isTeacher || userData.completed) fetchLiveLeaderboard();
+        }, 4000);
+
+        // ==========================================
+        // 6. LOGIN & QUIZ LOGIC
+        // ==========================================
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalContent = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Loading...';
+            submitBtn.disabled = true;
+
+            const inputSection = document.getElementById('inp-section').value;
+            const inputSeat = document.getElementById('inp-seat').value;
+
+            // Retake restriction removed! Students can log in as many times as they want.
+            if (GOOGLE_SCRIPT_URL !== "PUT_YOUR_NEW_URL_HERE" && GOOGLE_SCRIPT_URL) {
+                try {
+                    const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getLeaderboard&t=" + new Date().getTime());
+                    const data = await response.json();
+                    
+                    if (data && Array.isArray(data)) {
+                        const existingStudent = data.find(u => String(u.section) === String(inputSection) && String(u.seat) === String(inputSeat));
+                        
+                        if (existingStudent) {
+                            showToast("⚠️ Note: You are retaking this exam. Your previous score will be updated.", "info");
+                        }
+                    }
+                } catch (err) {
+                    console.error("Verification error:", err);
+                }
+            }
+            
+            userData.chineseName = document.getElementById('inp-cname').value.trim();
+            userData.englishName = document.getElementById('inp-ename').value.trim();
+            userData.section = inputSection;
+            userData.seat = inputSeat;
+            userData.score = 0;
+            userData.completed = false;
+            userData.answers = [];
+            userData.startTime = 0;
+            userData.timeSpent = 0;
+            userData.cheatCount = 0;
+            currentQIndex = 0;
+            userReviewData = [];
+
+            syncToGoogleSheets(); 
+            switchScreen('screen-rules');
+            showToast("Voyage Prepared! (考試準備就緒！)", "success");
+
+            submitBtn.innerHTML = originalContent;
+            submitBtn.disabled = false;
+        });
+
+        window.acceptRules = function() {
+            showInstructionsForPart(1);
+        };
+
+        function showInstructionsForPart(partNum) {
+            const title = document.getElementById('inst-title');
+            const textEn = document.getElementById('inst-en');
+            const textZh = document.getElementById('inst-zh');
+            const btnText = document.getElementById('inst-btn-text');
+
+            if (partNum === 1) {
+                title.innerText = "Part 1: Multiple Choice";
+                textEn.innerText = "Read the sentence and choose the correct vocabulary word.";
+                textZh.innerText = "請閱讀句子並選擇正確的單字 (選擇題)。";
+                btnText.innerHTML = 'Start Part 1 <i class="fas fa-paper-plane"></i>';
+            } else if (partNum === 2) {
+                title.innerText = "Part 2: Spelling & ID";
+                textEn.innerText = "Look at the picture and type the correct English word.";
+                textZh.innerText = "請看圖片並輸入正確的英文單字 (看圖拼字)。";
+                btnText.innerHTML = 'Start Part 2 <i class="fas fa-keyboard"></i>';
+            } else if (partNum === 3) {
+                title.innerText = "Part 3: Speaking";
+                textEn.innerText = "Use your microphone to read the vocabulary words aloud.";
+                textZh.innerText = "請使用麥克風大聲朗讀單字 (口說測驗)。";
+                btnText.innerHTML = 'Start Part 3 <i class="fas fa-microphone"></i>';
+            }
+
+            switchScreen('screen-instructions');
+        }
+
+        window.startPart = function() {
+            if (userData.startTime === 0) {
+                userData.startTime = Date.now(); 
+            }
+            switchScreen('screen-quiz');
+            renderQuestion();
+        };
+
+        function renderQuestion() {
+            const q = allQuestions[currentQIndex];
+            
+            document.getElementById('quiz-progress-text').innerText = `Question ${currentQIndex + 1} of ${allQuestions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQIndex) / allQuestions.length) * 100}%`;
+
+            let partTitle = "Part 1: Multiple Choice";
+            if (q.part === 2) partTitle = "Part 2: Spelling & ID";
+            if (q.part === 3) partTitle = "Part 3: Speaking";
+            document.getElementById('quiz-part-title').innerText = partTitle;
+
+            const qText = document.getElementById('question-text');
+            const ansArea = document.getElementById('answer-area');
+            ansArea.innerHTML = '';
+
+            if (q.part === 1) {
+                qText.innerText = q.q;
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "voyage-button bg-indigo-950/80 border border-indigo-500/50 text-white rounded-xl p-4 text-left hover:bg-indigo-800 transition";
+                    btn.innerText = `${['A', 'B', 'C', 'D'][idx]}. ${opt}`;
+                    btn.onclick = () => checkAnswer(idx === q.a ? 1 : 0, q.maxPoints, opt, q.options[q.a]);
+                    grid.appendChild(btn);
+                });
+                ansArea.appendChild(grid);
+            } 
+            else if (q.part === 2) {
+                qText.innerHTML = `
+                    <div class="flex justify-center mb-6">
+                        <img src="${q.image}" alt="Question Image" class="h-48 object-contain rounded-lg shadow-[0_0_15px_rgba(249,115,22,0.3)] border border-orange-500/50" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHZpZXdCb3g9IjAgMCA0MDAgMjUwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMWUyOTNiIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmYmJmMjQiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5JbWFnZSBNaXNzaW5nPC90ZXh0Pjwvc3ZnPg==';">
+                    </div>
+                    <span class="text-xl md:text-2xl text-white block mb-2">${q.q}</span>
+                    <span class="text-amber-400 text-sm font-normal">(看圖片並輸入英文單字)</span>
+                `;
+                const form = document.createElement('form');
+                form.className = "flex flex-col items-center gap-4 mt-2";
+                form.onsubmit = (e) => {
+                    e.preventDefault();
+                    const val = input.value.trim().toLowerCase();
+                    let isCorrect = val === q.answer || (q.altAnswer && val === q.altAnswer);
+                    checkAnswer(isCorrect ? 1 : 0, q.maxPoints, val || '(left blank)', q.answer);
+                };
+                const input = document.createElement('input');
+                input.type = "text";
+                input.className = "input-field w-full max-w-sm rounded-lg px-4 py-3 text-center text-xl font-bold";
+                input.placeholder = "Type here...";
+                input.required = true;
+                
+                const btn = document.createElement('button');
+                btn.type = "submit";
+                btn.className = "voyage-button bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-lg px-8 py-3";
+                btn.innerText = "Submit";
+
+                form.appendChild(input);
+                form.appendChild(btn);
+                ansArea.appendChild(form);
+                setTimeout(() => input.focus(), 100);
+            }
+            else if (q.part === 3) {
+                const instruction = "Read Aloud <br><span class='text-xs text-amber-400 tracking-normal'>(大聲朗讀單字)</span>";
+                qText.innerHTML = `<div class="text-orange-400 text-sm mb-4 uppercase tracking-widest font-bold">${instruction}</div><span class="text-4xl font-bold text-white">"${q.q}"</span>`;
+                
+                const container = document.createElement('div');
+                container.className = "flex flex-col items-center gap-6";
+
+                const micBtn = document.createElement('button');
+                micBtn.id = "btn-mic";
+                micBtn.className = "w-24 h-24 rounded-full bg-orange-500 text-white text-3xl flex items-center justify-center transition-all shadow-[0_0_20px_rgba(249,115,22,0.5)]";
+                micBtn.innerHTML = `<i class="fas fa-microphone"></i>`;
+                micBtn.onclick = () => toggleVoiceRecognition(q);
+
+                const feedback = document.createElement('p');
+                feedback.id = "voice-feedback";
+                feedback.className = "text-indigo-200 italic h-6";
+                feedback.innerText = "Click mic to speak...";
+
+                const fallbackContainer = document.createElement('div');
+                fallbackContainer.className = "w-full flex flex-col items-center mt-4";
+                
+                const fallbackBtn = document.createElement('button');
+                fallbackBtn.className = "text-xs text-indigo-300 underline hover:text-white mb-2 transition";
+                fallbackBtn.innerText = "Mic not working? Type answer instead";
+                
+                const textForm = document.createElement('form');
+                textForm.className = "hidden flex gap-2 w-full max-w-sm mt-2";
+                textForm.onsubmit = (e) => {
+                    e.preventDefault();
+                    const typedAns = textInput.value.trim();
+                    evaluateVoiceAnswer(typedAns || '(left blank)', q);
+                };
+                
+                const textInput = document.createElement('input');
+                textInput.type = "text";
+                textInput.className = "input-field flex-1 rounded-lg px-3 py-2 text-sm text-center";
+                textInput.placeholder = "Type what you would say...";
+                
+                const textSubmit = document.createElement('button');
+                textSubmit.type = "submit";
+                textSubmit.className = "bg-orange-600 hover:bg-orange-500 px-4 py-2 rounded-lg text-sm font-bold text-white transition";
+                textSubmit.innerText = "Send";
+
+                textForm.appendChild(textInput);
+                textForm.appendChild(textSubmit);
+
+                fallbackBtn.onclick = () => {
+                    fallbackBtn.classList.add('hidden');
+                    textForm.classList.remove('hidden');
+                    setTimeout(() => textInput.focus(), 50);
+                };
+
+                fallbackContainer.appendChild(fallbackBtn);
+                fallbackContainer.appendChild(textForm);
+
+                container.appendChild(micBtn);
+                container.appendChild(feedback);
+                container.appendChild(fallbackContainer);
+                ansArea.appendChild(container);
+            }
+        }
+
+        function checkAnswer(pointsEarned, maxPoints, userAnswer, correctAnswer) {
+            if (!userData.answers) userData.answers = [];
+            userData.answers[currentQIndex] = pointsEarned;
+
+            userReviewData.push({
+                question: allQuestions[currentQIndex].q || 'Image Question',
+                image: allQuestions[currentQIndex].image || null,
+                userAnswer: userAnswer,
+                correctAnswer: correctAnswer,
+                pointsEarned: pointsEarned,
+                maxPoints: maxPoints
+            });
+
+            userData.score += pointsEarned;
+            
+            if (currentQIndex % 5 === 0) syncToGoogleSheets();
+            
+            setTimeout(() => {
+                currentQIndex++;
+                if (currentQIndex < allQuestions.length) {
+                    const currentPart = allQuestions[currentQIndex].part;
+                    const previousPart = allQuestions[currentQIndex - 1].part;
+                    
+                    if (currentPart !== previousPart) {
+                        showInstructionsForPart(currentPart);
+                    } else {
+                        renderQuestion();
+                    }
+                } else {
+                    finishQuiz();
+                }
+            }, 400); 
+        }
+
+        // ==========================================
+        // 7. VOICE RECOGNITION
+        // ==========================================
+        function initSpeechRecognition() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (window.SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+            } else {
+                console.warn("Speech Recognition not supported.");
+            }
+        }
+        initSpeechRecognition();
+
+        function toggleVoiceRecognition(questionData) {
+            if (!recognition) {
+                showToast("Browser doesn't support voice. Please use the text fallback.<br><span class='text-sm'>(瀏覽器不支援語音。請使用文字輸入。)</span>", "error");
+                return;
+            }
+
+            const micBtn = document.getElementById('btn-mic');
+            const feedback = document.getElementById('voice-feedback');
+
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.remove('bg-orange-500');
+                micBtn.classList.add('bg-red-500', 'mic-recording');
+                feedback.innerText = "Listening...";
+                feedback.classList.add('text-red-400');
+                feedback.classList.remove('text-indigo-200');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                feedback.innerText = `You said: "${transcript}"`;
+                feedback.classList.remove('text-red-400');
+                feedback.classList.add('text-white');
+                evaluateVoiceAnswer(transcript, questionData);
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error === 'not-allowed') {
+                    feedback.innerHTML = "Microphone blocked! Use text fallback. <br><span class='text-sm'>(麥克風被拒絕存取！請使用文字輸入。)</span>";
+                    showToast("Microphone access was denied. Please use the text fallback button.", "error");
+                } else {
+                    feedback.innerText = "Error listening. Try again or use text fallback. (語音辨識錯誤，請重試或輸入文字)";
+                }
+                
+                feedback.classList.remove('text-red-400', 'text-white');
+                feedback.classList.add('text-indigo-200');
+                isRecording = false;
+                micBtn.classList.add('bg-orange-500');
+                micBtn.classList.remove('bg-red-500', 'mic-recording');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                micBtn.classList.add('bg-orange-500');
+                micBtn.classList.remove('bg-red-500', 'mic-recording');
+            };
+
+            try { recognition.start(); } catch (e) { console.error(e); }
+        }
+
+        function evaluateVoiceAnswer(transcript, q) {
+            const text = transcript.toLowerCase();
+            let points = 0;
+
+            if (q.type === 'respond') {
+                const isCorrect = q.keywords.some(kw => {
+                    if (Array.isArray(kw)) return kw.some(k => text.includes(k));
+                    return text.includes(kw);
+                });
+                points = isCorrect ? 1 : 0;
+            } else if (q.type === 'read') {
+                let matchCount = 0;
+                q.keywords.forEach(kw => { 
+                    if (Array.isArray(kw)) {
+                        if (kw.some(k => text.includes(k))) matchCount++;
+                    } else {
+                        if (text.includes(kw)) matchCount++; 
+                    }
+                });
+                
+                const ratio = matchCount / q.keywords.length;
+                if (ratio >= 0.8) {
+                    points = 2;
+                } else if (ratio >= 0.4) {
+                    points = 1;
+                } else {
+                    points = 0;
+                }
+            }
+
+            let reviewKeywords = [];
+            if (q.type === 'respond') {
+                q.keywords.forEach(kw => {
+                    if (Array.isArray(kw)) reviewKeywords.push(kw[0]);
+                    else reviewKeywords.push(kw);
+                });
+            }
+            
+            const correctStr = q.type === 'respond' ? `(Any keyword: ${reviewKeywords.join(', ')})` : q.q;
+
+            setTimeout(() => {
+                checkAnswer(points, q.maxPoints, transcript, correctStr);
+            }, 500); 
+        }
+
+        // ==========================================
+        // 8. FINISH & RESULTS
+        // ==========================================
+        function finishQuiz() {
+            userData.completed = true;
+            userData.timeSpent = Math.floor((Date.now() - userData.startTime) / 1000); 
+            syncToGoogleSheets(); 
+            fetchLiveLeaderboard(); 
+            
+            const percentage = Math.round((userData.score / TOTAL_MAX_SCORE) * 100);
+            
+            document.getElementById('final-score').innerText = userData.score;
+            document.getElementById('max-score').innerText = TOTAL_MAX_SCORE;
+            document.getElementById('final-percentage').innerText = percentage;
+            
+            switchScreen('screen-result');
+            renderLeaderboardUI('class');
+        }
+
+        let currentLeaderboardMode = 'class';
+
+        window.showLeaderboard = function(mode) {
+            currentLeaderboardMode = mode;
+            const btnClass = document.getElementById('btn-rank-class');
+            const btnGrade = document.getElementById('btn-rank-grade');
+
+            if (mode === 'class') {
+                btnClass.className = "voyage-button bg-orange-600 text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto";
+                btnGrade.className = "voyage-button bg-indigo-900/80 text-indigo-200 hover:text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto border border-indigo-600";
+                document.getElementById('leaderboard-title').innerText = `Class ${userData.section} Leaderboard`;
+            } else {
+                btnGrade.className = "voyage-button bg-orange-600 text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto";
+                btnClass.className = "voyage-button bg-indigo-900/80 text-indigo-200 hover:text-white px-6 py-3 rounded-lg font-bold flex-1 max-w-[200px] mx-auto border border-indigo-600";
+                document.getElementById('leaderboard-title').innerText = "Grade 7 Leaderboard";
+            }
+            renderLeaderboardUI(mode);
+        }
+
+        window.showReviewScreen = function() {
+            switchScreen('screen-review');
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            userReviewData.forEach((item, index) => {
+                const card = document.createElement('div');
+                const isPerfect = item.pointsEarned === item.maxPoints;
+                const isPartial = item.pointsEarned > 0 && item.pointsEarned < item.maxPoints;
+                
+                let borderColor = "border-red-500/50";
+                let statusIcon = '<i class="fas fa-times-circle text-red-400 text-xl"></i>';
+                let pointColor = "text-red-400";
+                
+                if (isPerfect) {
+                    borderColor = "border-emerald-500/50";
+                    statusIcon = '<i class="fas fa-check-circle text-emerald-400 text-xl"></i>';
+                    pointColor = "text-emerald-400";
+                } else if (isPartial) {
+                    borderColor = "border-amber-500/50";
+                    statusIcon = '<i class="fas fa-minus-circle text-amber-400 text-xl"></i>';
+                    pointColor = "text-amber-400";
+                }
+
+                card.className = `glass-panel rounded-xl p-4 md:p-6 mb-4 text-left border ${borderColor}`;
+
+                let imgHtml = '';
+                if (item.image) {
+                    imgHtml = `<img src="${item.image}" alt="Review Image" class="h-24 md:h-32 object-contain rounded-lg mb-4 border border-indigo-500/30" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHZpZXdCb3g9IjAgMCA0MDAgMjUwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMWUyOTNiIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmYmJmMjQiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5JbWFnZSBNaXNzaW5nPC90ZXh0Pjwvc3ZnPg==';">`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-4">
+                                <p class="text-sm text-indigo-300">Question ${index + 1}</p>
+                                <span class="font-bold ${pointColor} text-sm bg-indigo-950 px-2 py-0.5 rounded border border-indigo-800">
+                                    +${item.pointsEarned} / ${item.maxPoints} pts
+                                </span>
+                            </div>
+                            ${imgHtml}
+                            <h4 class="text-lg md:text-xl text-white font-medium mb-4">${item.question}</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-indigo-950/50 p-3 rounded-lg border border-indigo-800">
+                                    <p class="text-xs text-amber-400 mb-1">Your Answer</p>
+                                    <p class="${pointColor} font-medium">${item.userAnswer}</p>
+                                </div>
+                                <div class="bg-indigo-950/50 p-3 rounded-lg border border-indigo-800">
+                                    <p class="text-xs text-amber-400 mb-1">Correct Answer</p>
+                                    <p class="text-emerald-300 font-medium">${item.correctAnswer}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-1">${statusIcon}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        };
+
+        function renderLeaderboardUI(mode) {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+
+            let filteredUsers = [...allUsersData].filter(u => u.completed === true || u.completed === "Completed");
+
+            if (mode === 'class') {
+                filteredUsers = filteredUsers.filter(u => String(u.section) === String(userData.section));
+            }
+
+            filteredUsers.sort((a, b) => {
+                const scoreDiff = parseInt(b.score) - parseInt(a.score);
+                if (scoreDiff !== 0) return scoreDiff;
+                return parseInt(a.timeSpent || 0) - parseInt(b.timeSpent || 0);
+            });
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-indigo-300">Waiting for voyagers to finish...</td></tr>`;
+                return;
+            }
+
+            filteredUsers.forEach((u, index) => {
+                const tr = document.createElement('tr');
+                const isMe = String(u.seat) === String(userData.seat) && String(u.section) === String(userData.section);
+                
+                if (isMe) tr.className = "bg-indigo-800/60 font-bold text-white";
+                else tr.className = "hover:bg-indigo-900/40 transition";
+
+                let rankDisplay = index + 1;
+                if (index === 0) rankDisplay = '<i class="fas fa-medal text-amber-400 text-xl drop-shadow-md"></i>';
+                else if (index === 1) rankDisplay = '<i class="fas fa-medal text-slate-300 text-xl drop-shadow-md"></i>';
+                else if (index === 2) rankDisplay = '<i class="fas fa-medal text-orange-600 text-xl drop-shadow-md"></i>';
+
+                const percentage = Math.round((parseInt(u.score) / TOTAL_MAX_SCORE) * 100) || 0;
+                
+                let cheatWarning = '';
+                if (u.cheatCount > 0) {
+                    cheatWarning = `<span class="text-red-500 ml-2" title="Switched tabs ${u.cheatCount} times"><i class="fas fa-exclamation-triangle"></i> ${u.cheatCount}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-4">${rankDisplay}</td>
+                    <td class="p-4 flex items-center gap-2">
+                        <span>${u.englishName} ${u.chineseName}</span>
+                        ${isMe ? '<span class="text-xs bg-orange-500 text-white px-2 py-0.5 rounded-full">You</span>' : ''}
+                    </td>
+                    <td class="p-4">${u.section}</td>
+                    <td class="p-4 text-indigo-200 font-mono text-sm">${formatTimeSeconds(u.timeSpent || 0)}${cheatWarning}</td>
+                    <td class="p-4 text-right text-emerald-400 font-bold">${u.score} <span class="text-xs text-amber-400 ml-1">(${percentage}%)</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================
+        // 9. TEACHER PANEL
+        // ==========================================
+        window.showTeacherLogin = () => switchScreen('screen-teacher-login');
+        
+        window.loginTeacher = function() {
+            const pwd = document.getElementById('inp-teacher-pwd').value;
+            if (pwd === 'admin123') { 
+                isTeacher = true;
+                switchScreen('screen-teacher-panel');
+                fetchLiveLeaderboard(); 
+                showToast("Welcome to Control Center", "success");
+            } else {
+                showToast("Incorrect password", "error");
+            }
+        };
+
+        window.switchTeacherTab = function(tabName) {
+            const tabs = ['monitor', 'stats', 'rank'];
+            
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const div = document.getElementById(`teacher-tab-${t}`);
+                if (t === tabName) {
+                    btn.className = "px-4 py-2 rounded-md font-bold text-sm bg-orange-600 text-white whitespace-nowrap";
+                    div.classList.remove('hidden');
+                } else {
+                    btn.className = "px-4 py-2 rounded-md font-bold text-sm text-indigo-300 hover:text-white whitespace-nowrap";
+                    div.classList.add('hidden');
+                }
+            });
+            
+            if (tabName === 'stats') closeStatsDetail();
+            if (tabName === 'rank') renderTeacherLeaderboard();
+        };
+
+        window.forceRefreshData = function() {
+            showToast("Fetching live data...", "info");
+            fetchLiveLeaderboard();
+        };
+
+        function updateTeacherUI() {
+            if (!isTeacher) return;
+            const list = document.getElementById('connected-list');
+            document.getElementById('connected-count').innerText = allUsersData.length;
+            list.innerHTML = '';
+            
+            const sorted = [...allUsersData].sort((a,b) => {
+                if(String(a.section) !== String(b.section)) return String(a.section).localeCompare(String(b.section));
+                return parseInt(a.seat) - parseInt(b.seat);
+            });
+
+            if(sorted.length === 0) {
+                list.innerHTML = '<li class="text-indigo-400 italic text-center">No voyagers connected yet.</li>';
+            }
+
+            sorted.forEach(u => {
+                const isDone = (u.completed === true || u.completed === "Completed");
+                const li = document.createElement('li');
+                const status = isDone ? `<span class="text-emerald-400">(Done: ${u.score})</span>` : `<span class="text-amber-400">(Playing)</span>`;
+                li.innerHTML = `<strong>${u.section}-${String(u.seat).padStart(2,'0')}</strong> ${u.englishName} ${u.chineseName} ${status}`;
+                list.appendChild(li);
+            });
+
+            updateQuestionStatsUI();
+            renderTeacherLeaderboard(); 
+        }
+
+        window.renderTeacherLeaderboard = function() {
+            const tbody = document.getElementById('teacher-rank-body');
+            const filterDropdown = document.getElementById('teacher-rank-filter');
+            
+            if (!tbody || !filterDropdown) return;
+            
+            const filter = filterDropdown.value;
+            tbody.innerHTML = '';
+
+            let filteredUsers = [...allUsersData];
+            
+            if (filter !== 'ALL') {
+                filteredUsers = filteredUsers.filter(u => String(u.section) === String(filter));
+            }
+
+            filteredUsers.sort((a, b) => {
+                const scoreDiff = parseInt(b.score) - parseInt(a.score);
+                if (scoreDiff !== 0) return scoreDiff;
+                return parseInt(a.timeSpent || 0) - parseInt(b.timeSpent || 0);
+            });
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-indigo-400">No students found.</td></tr>`;
+                return;
+            }
+
+            filteredUsers.forEach((u, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-indigo-900/40 transition";
+                
+                let rankDisplay = index + 1;
+                if (index === 0) rankDisplay = '<i class="fas fa-medal text-amber-400 text-lg"></i>';
+                else if (index === 1) rankDisplay = '<i class="fas fa-medal text-slate-300 text-lg"></i>';
+                else if (index === 2) rankDisplay = '<i class="fas fa-medal text-orange-600 text-lg"></i>';
+
+                const isDone = (u.completed === true || u.completed === "Completed");
+                const statusIcon = isDone ? '' : '<span class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded ml-2 border border-amber-500/30">Active</span>';
+
+                const percentage = Math.round((parseInt(u.score) / TOTAL_MAX_SCORE) * 100) || 0;
+                
+                let cheatWarning = '';
+                if (u.cheatCount > 0) {
+                    cheatWarning = `<span class="text-red-500 ml-2" title="Switched tabs ${u.cheatCount} times"><i class="fas fa-exclamation-triangle"></i> ${u.cheatCount}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-4">${rankDisplay}</td>
+                    <td class="p-4 font-medium text-slate-200">${u.englishName} ${u.chineseName} ${statusIcon}</td>
+                    <td class="p-4 text-indigo-300">${u.section}</td>
+                    <td class="p-4 text-indigo-300 font-mono text-sm">${formatTimeSeconds(u.timeSpent || 0)}${cheatWarning}</td>
+                    <td class="p-4 text-right text-emerald-400 font-bold">${u.score} <span class="text-xs text-amber-400 ml-1">(${percentage}%)</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        function updateQuestionStatsUI() {
+            if (currentViewedQuestionIndex >= 0) {
+                openStatsDetail(currentViewedQuestionIndex);
+                return;
+            }
+
+            const gridContainer = document.getElementById('stats-grid');
+            if (!gridContainer) return;
+            gridContainer.innerHTML = '';
+
+            if (allUsersData.length === 0) {
+                gridContainer.innerHTML = `<p class="col-span-full text-center text-indigo-400 py-6">No voyagers connected yet.</p>`;
+                return;
+            }
+
+            allQuestions.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-indigo-900/60 hover:bg-orange-600 text-white rounded-lg p-3 font-bold transition border border-indigo-500/30 hover:border-orange-400 shadow-md flex items-center justify-center";
+                btn.innerText = `Q${index + 1}`;
+                btn.onclick = () => openStatsDetail(index);
+                gridContainer.appendChild(btn);
+            });
+        }
+
+        window.openStatsDetail = function(index) {
+            currentViewedQuestionIndex = index;
+            document.getElementById('stats-grid-view').classList.add('hidden');
+            document.getElementById('stats-detail-view').classList.remove('hidden');
+
+            renderStatsDetailContent();
+        };
+
+        window.renderStatsDetailContent = function() {
+            if (currentViewedQuestionIndex < 0) return;
+            const index = currentViewedQuestionIndex;
+            const container = document.getElementById('stats-detail-content');
+            const filterDropdown = document.getElementById('stats-section-filter');
+            const sectionFilter = filterDropdown ? filterDropdown.value : 'ALL';
+
+            container.innerHTML = '';
+
+            const q = allQuestions[index];
+            let fullCount = 0;
+            let partialCount = 0;
+            let zeroCount = 0;
+            let totalPointsEarned = 0;
+            let totalAnswered = 0;
+            
+            let fullStudents = [];
+            let partialStudents = [];
+            let zeroStudents = [];
+
+            let usersToProcess = allUsersData;
+            if (sectionFilter !== 'ALL') {
+                usersToProcess = allUsersData.filter(u => String(u.section) === String(sectionFilter));
+            }
+
+            usersToProcess.forEach(student => {
+                let ansArray = [];
+                try {
+                    ansArray = typeof student.answers === 'string' ? JSON.parse(student.answers) : student.answers;
+                } catch(e) {}
+
+                if (ansArray && ansArray[index] !== undefined && ansArray[index] !== null) {
+                    totalAnswered++;
+                    let pts = Number(ansArray[index]);
+                    totalPointsEarned += pts;
+                    
+                    const studentLabel = `${student.section}-${student.seat} ${student.englishName} (${pts}pt)`;
+                    
+                    if (pts === q.maxPoints) {
+                        fullCount++;
+                        fullStudents.push(studentLabel);
+                    } else if (pts > 0) {
+                        partialCount++;
+                        partialStudents.push(studentLabel);
+                    } else {
+                        zeroCount++;
+                        zeroStudents.push(studentLabel);
+                    }
+                }
+            });
+
+            const maxPossiblePoints = totalAnswered * q.maxPoints;
+            const passRate = maxPossiblePoints > 0 ? Math.round((totalPointsEarned / maxPossiblePoints) * 100) : 0;
+            
+            let qDisplay = q.q ? q.q : `Identify Picture`;
+            let partLabel = "";
+            if (q.part === 1) partLabel = `<span class="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full border border-orange-500/30 font-medium">Part 1: Choice</span>`;
+            else if (q.part === 2) partLabel = `<span class="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30 font-medium">Part 2: Spelling & ID</span>`;
+            else if (q.part === 3) partLabel = `<span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30 font-medium">Part 3: Speaking (${q.maxPoints} pts)</span>`;
+
+            const card = document.createElement('div');
+            card.className = "bg-indigo-950/40 p-5 rounded-xl border border-indigo-500/30 flex flex-col gap-4";
+
+            let partialHtml = '';
+            if (q.maxPoints > 1) {
+                partialHtml = `
+                    <div class="bg-amber-900/20 border border-amber-500/30 rounded-lg p-4">
+                        <h4 class="text-amber-400 font-bold mb-2 border-b border-amber-500/30 pb-2"><i class="fas fa-minus-circle mr-2"></i> Partial Credit (${partialCount})</h4>
+                        <ul class="text-sm text-amber-200/80 space-y-1 max-h-40 overflow-y-auto">
+                            ${partialStudents.length > 0 ? partialStudents.map(s => `<li>${s}</li>`).join('') : '<li class="text-amber-500/50 italic">None</li>'}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            let imgHtml = '';
+            if (q.image) {
+                imgHtml = `<img src="${q.image}" alt="Stats Image" class="h-24 md:h-32 object-contain rounded-lg mt-3 border border-indigo-500/30 shadow-md" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHZpZXdCb3g9IjAgMCA0MDAgMjUwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMWUyOTNiIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmYmJmMjQiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5JbWFnZSBNaXNzaW5nPC90ZXh0Pjwvc3ZnPg==';">`;
+            }
+
+            card.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-bold text-amber-400">Question ${index + 1}</span>
+                            ${partLabel}
+                        </div>
+                        <span class="text-white font-medium text-lg">${qDisplay}</span>
+                        ${imgHtml}
+                    </div>
+                </div>
+
+                <div class="w-full bg-indigo-900 rounded-full h-4 overflow-hidden flex my-2 border border-indigo-700">
+                    <div class="bg-emerald-500 h-full transition-all duration-300 flex items-center justify-center text-[10px] font-bold text-white" style="width: ${passRate}%">${passRate > 10 ? passRate + '%' : ''}</div>
+                    <div class="bg-red-500 h-full transition-all duration-300" style="width: ${totalAnswered > 0 ? 100 - passRate : 0}%"></div>
+                </div>
+                
+                <div class="text-sm text-indigo-300 mb-2">Total Points Earned: ${totalPointsEarned} / ${maxPossiblePoints} (from ${totalAnswered} responses)</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
+                    <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-4">
+                        <h4 class="text-emerald-400 font-bold mb-2 border-b border-emerald-500/30 pb-2"><i class="fas fa-check-circle mr-2"></i> Full Credit (${fullCount})</h4>
+                        <ul class="text-sm text-emerald-200/80 space-y-1 max-h-40 overflow-y-auto">
+                            ${fullStudents.length > 0 ? fullStudents.map(s => `<li>${s}</li>`).join('') : '<li class="text-emerald-500/50 italic">None</li>'}
+                        </ul>
+                    </div>
+                    ${partialHtml}
+                    <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-4">
+                        <h4 class="text-red-400 font-bold mb-2 border-b border-red-500/30 pb-2"><i class="fas fa-times-circle mr-2"></i> Zero Credit (${zeroCount})</h4>
+                        <ul class="text-sm text-red-200/80 space-y-1 max-h-40 overflow-y-auto">
+                            ${zeroStudents.length > 0 ? zeroStudents.map(s => `<li>${s}</li>`).join('') : '<li class="text-red-500/50 italic">None</li>'}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        };
+
+        window.closeStatsDetail = function() {
+            currentViewedQuestionIndex = -1;
+            document.getElementById('stats-grid-view').classList.remove('hidden');
+            document.getElementById('stats-detail-view').classList.add('hidden');
+            updateQuestionStatsUI();
+        };
+
+        window.exportScoresCSV = function() {
+            if (allUsersData.length === 0) {
+                showToast("No student data to export.", "error");
+                return;
+            }
+            let csvContent = "Section,Seat,English Name,Chinese Name,Score,Status\n";
+            const sorted = [...allUsersData].sort((a,b) => {
+                if(a.section !== b.section) return String(a.section).localeCompare(String(b.section));
+                return parseInt(a.seat) - parseInt(b.seat);
+            });
+            sorted.forEach(u => {
+                const status = u.completed === "Completed" || u.completed === true ? "Completed" : "Playing";
+                csvContent += `${u.section},${u.seat},"${u.englishName}","${u.chineseName}",${u.score},${status}\n`;
+            });
+
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `WordVoyager_Scores.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+    </script>
+</body>
+</html>
